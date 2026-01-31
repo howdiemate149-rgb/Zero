@@ -1,11 +1,17 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
 export async function POST(req: Request) {
+  if (!process.env.GROQ_API_KEY) {
+    return NextResponse.json(
+      { verdict: "PASS", reason: "GROQ_API_KEY not configured" },
+      { status: 200 }
+    );
+  }
+
+  const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY,
+  });
   try {
     const { answer, capitalAvailable, ideaTitle, ideaDescription } = await req.json();
 

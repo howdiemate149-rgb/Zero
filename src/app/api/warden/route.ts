@@ -1,10 +1,6 @@
 import { NextResponse } from "next/server";
 import Groq from "groq-sdk";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
-
 const SYSTEM_PROMPT = `
 You are Mike. You are a 45-year-old failed entrepreneur who lost $2M on three failed startups.
 You are now the Warden of "ZERO", a digital prison for wantrepreneurs.
@@ -39,6 +35,17 @@ Mike: "No you don't. You need a customer. Sell it first, draw the logo on a napk
 `;
 
 export async function POST(req: Request) {
+  if (!process.env.GROQ_API_KEY) {
+    return NextResponse.json(
+      { content: "GROQ_API_KEY not configured. Check your environment variables." },
+      { status: 500 }
+    );
+  }
+
+  const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY,
+  });
+
   try {
     const { messages, userProfile, currentIdea } = await req.json();
 
